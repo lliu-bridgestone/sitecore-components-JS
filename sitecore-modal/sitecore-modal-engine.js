@@ -107,25 +107,35 @@
     }
 
     // Handle author-created links and buttons.
+// Handle modal open and close controls.
     document.addEventListener('click', function (event) {
-        const link = event.target.closest('a[href]');
+
+        const target = event.target;
+
+        if (!(target instanceof Element)) return;
+
+        // CLOSE MODAL
+        const closeControl = target.closest(
+            '.sitecore-modal-close, a[href="#close-modal"], button[href="#close-modal"]'
+        );
+
+        if (closeControl) {
+            const modal = closeControl.closest('.sitecore-modal');
+
+            if (modal) {
+                event.preventDefault();
+                closeModal(modal);
+            }
+
+            return;
+        }
+
+        // OPEN MODAL
+        const link = target.closest('a[href]');
 
         if (link) {
             const href = link.getAttribute('href') || '';
 
-            // Close trigger.
-            if (href === '#close-modal') {
-                const modal = link.closest(MODAL_SELECTOR);
-
-                if (modal) {
-                    event.preventDefault();
-                    closeModal(modal);
-                }
-
-                return;
-            }
-
-            // Open trigger.
             const match = href.match(
                 /^#open-modal-([a-z0-9-]+)$/i
             );
@@ -142,12 +152,9 @@
             }
         }
 
-        // Clicking the dark overlay closes the modal.
-        if (
-            event.target.matches &&
-            event.target.matches(MODAL_SELECTOR + '.' + OPEN_CLASS)
-        ) {
-            closeModal(event.target);
+        // CLOSE WHEN OVERLAY IS CLICKED
+        if (target.matches('.sitecore-modal.is-open')) {
+            closeModal(target);
         }
     });
 
